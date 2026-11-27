@@ -7,3 +7,4 @@ build/
 PROJECT_GUIDE_FA.md
 node_modules
 .env
+.vscode

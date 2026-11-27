@@ -143,13 +143,32 @@
     });
   }
   
+  function loadHeaderSearch() {
+    // جستجوی هدر در همهٔ صفحات لازم است، نه فقط صفحهٔ اصلی
+    if (!document.getElementById('searchForm')) {
+      return;
+    }
+
+    var alreadyLoaded = Array.from(document.scripts).some(function (script) {
+      return script.src && script.src.indexOf('/assets/js/header.js') !== -1;
+    });
+
+    if (alreadyLoaded) {
+      return;
+    }
+
+    var script = document.createElement('script');
+    script.src = new URL('assets/js/header.js', BASE).href;
+    document.body.appendChild(script);
+  }
+
   function init() {
     Promise.all([
       loadHead(),
       ...COMPONENT_IDS.map(function (id) {
         return loadComponent(id, []);
       })
-    ]).then(initFooterYear);
+    ]).then(initFooterYear).then(loadHeaderSearch);
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
