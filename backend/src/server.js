@@ -26,7 +26,7 @@ const LOCAL_IP = getLocalIp()
 app.use(cors())
 app.use(express.json())
 
-// لاگ هر درخواست همراه با آی‌پی کلاینت
+// لاگ هر درخواست همراه با آی‌پی کلاینت و کد وضعیت رنگی
 app.use((req, res, next) => {
   const getClientIp = (req) => {
     let ip =
@@ -45,7 +45,24 @@ app.use((req, res, next) => {
     return ip
   }
 
-  console.log(`${new Date().toISOString()} - ${getClientIp(req)} - ${req.method} ${req.url}`)
+  const ip = getClientIp(req)
+  const time = new Date().toISOString()
+
+  res.on('finish', () => {
+    const status = res.statusCode
+
+    let color = '\x1b[32m'
+    if (status >= 500) color = '\x1b[31m'
+    else if (status >= 400) color = '\x1b[33m'
+    else if (status >= 300) color = '\x1b[36m'
+
+    const reset = '\x1b[0m'
+
+    console.log(
+      `${time} - ${ip} - ${req.method} ${req.originalUrl} ==> ${color}${status}${reset}`
+    )
+  })
+
   next()
 })
 

@@ -1,3 +1,4 @@
+import { toast } from './toast.js'
 const API_BASE = `http://${location.hostname}:3000/api`
 
 async function request(path, options = {}) {
@@ -8,6 +9,14 @@ async function request(path, options = {}) {
   })
   const data = res.status === 204 ? null : await res.json().catch(() => null)
   if (!res.ok) {
+    if (res.status === 429) {
+      const seconds = res.headers.get('Retry-After')
+      const wait = seconds ? ` (${seconds} ثانیه دیگه)` : ''
+      toast.show(
+        ((data && data.message) || 'تعداد درخواست‌ها زیاد است، کمی صبر کن') + wait,
+        'error'
+      )
+    }
     const err = new Error((data && data.message) || `Request failed (${res.status})`)
     err.status = res.status
     throw err
